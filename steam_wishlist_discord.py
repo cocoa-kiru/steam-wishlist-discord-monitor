@@ -91,27 +91,31 @@ def main() -> None:
         raise RuntimeError("Environment variable DISCORD_WEBHOOK_URL is not defined.")
     if not WISHLIST_FILE.exists():
         raise FileNotFoundError(f"{WISHLIST_FILE} not found.")
-    
+
+    force_notify = os.environ.get("FORCE_NOTIFY", "").strip().lower() in ("1", "true", "yes")
     app_ids = load_wishlist_ids(WISHLIST_FILE)
     state = load_state(STATE_FILE)
     sent_count = 0
-    
+
     for appid in app_ids:
         deal = fetch_steam_deal(appid)
         time.sleep(SLEEP_BETWEEN_CALLS)
         if not deal:
             continue
-        
+
         savings = float(deal.get("savings") or 0.0)
         deal_id = str(deal.get("dealID") or "")
         sale_price = str(deal.get("salePrice") or "")
         dedup_key = f"{deal_id}:{sale_price}"
-        
-        if savings >= MIN_SAVINGS_PCT and state.get(str(appid)) != dedup_key:
+
+        should_notify = savings >= MIN_SAVINGS_PCT and (
+            force_notify or state.get(str(appid)) != dedup_key
+        )
+        if should_notify:
             if notify_discord(WEBHOOK_URL, appid, deal):
                 state[str(appid)] = dedup_key
                 sent_count += 1
-                
+
     save_state(STATE_FILE, state)
     print(f"Wishlist checked: {len(app_ids)} games | Notifications sent: {sent_count}")
     
