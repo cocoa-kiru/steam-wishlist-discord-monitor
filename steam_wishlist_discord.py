@@ -9,7 +9,6 @@ import requests
 
 WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
 WISHLIST_FILE = Path("wishlist_appids.json")
-STATE_FILE = Path("notified_wishlist_deals.json")
 MIN_SAVINGS_PCT = 40.0
 USER_AGENT = "SteamWishlistDiscordMonitor/1.0 (personal-it-ops-lab)"
 SLEEP_BETWEEN_CALLS = 1.0
@@ -92,9 +91,7 @@ def main() -> None:
     if not WISHLIST_FILE.exists():
         raise FileNotFoundError(f"{WISHLIST_FILE} not found.")
 
-    force_notify = os.environ.get("FORCE_NOTIFY", "").strip().lower() in ("1", "true", "yes")
     app_ids = load_wishlist_ids(WISHLIST_FILE)
-    state = load_state(STATE_FILE)
     sent_count = 0
 
     for appid in app_ids:
@@ -104,19 +101,11 @@ def main() -> None:
             continue
 
         savings = float(deal.get("savings") or 0.0)
-        deal_id = str(deal.get("dealID") or "")
-        sale_price = str(deal.get("salePrice") or "")
-        dedup_key = f"{deal_id}:{sale_price}"
-
-        should_notify = savings >= MIN_SAVINGS_PCT and (
-            force_notify or state.get(str(appid)) != dedup_key
-        )
-        if should_notify:
+        if savings >= MIN_SAVINGS_PCT:
             if notify_discord(WEBHOOK_URL, appid, deal):
-                state[str(appid)] = dedup_key
                 sent_count += 1
+                time.sleep(0.5)
 
-    save_state(STATE_FILE, state)
     print(f"Wishlist checked: {len(app_ids)} games | Notifications sent: {sent_count}")
     
 
