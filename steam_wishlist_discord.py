@@ -29,6 +29,7 @@ def load_state(path: Path) -> dict:
 def save_state(path: Path, state: dict) -> None:
     path.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
 
+# AppIDs are first retrieved here: https://store.steampowered.com/dynamicstore/userdata/. In this case, you have to pull from "rgWishlist".
 
 def fetch_steam_deal(appid: int) -> dict | None:
     url = "https://www.cheapshark.com/api/1.0/deals"
