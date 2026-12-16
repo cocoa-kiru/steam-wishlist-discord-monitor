@@ -82,6 +82,32 @@ def notify_discord(webhook_url: str, appid: int, deal: dict) -> bool:
         )
     }
     resp = requests.post(webhook_url, json=payload, timeout=15)
+    if resp.status_code not in (200, 204):
+        print(f"Discord webhook failed for {appid}: HTTP {resp.status_code} | {resp.text[:200]}")
+    return resp.status_code in (200, 204)
+
+def notify_summary_discord(webhook_url: str, notified_items: list[dict]) -> bool:
+    if not notified_items:
+        return True
+
+    lines = [
+        "**Summary of notified sales**",
+        "Game | Original Price | Discount Price | % OFF",
+        "--- | --- | --- | ---",
+    ]
+    for item in notified_items:
+        lines.append(
+            f"{item['title']} | ${item['normal_price']} USD | ${item['sale_price']} USD | {item['savings']:.0f}%"
+        )
+
+    message = "\n".join(lines)
+    # Respeto del límite de 2000 caracteres por mensaje en Discord
+    if len(message) > 1950:
+        message = message[:1947] + "..."
+
+    resp = requests.post(webhook_url, json={"content": message}, timeout=15)
+    if resp.status_code not in (200, 204):
+        print(f"Discord summary webhook failed: HTTP {resp.status_code} | {resp.text[:200]}")
     return resp.status_code in (200, 204)
 
 
@@ -92,6 +118,7 @@ def main() -> None:
         raise FileNotFoundError(f"{WISHLIST_FILE} not found.")
 
     app_ids = load_wishlist_ids(WISHLIST_FILE)
+    notified_items: list[dict] = []
     sent_count = 0
 
     for appid in app_ids:
@@ -104,10 +131,19 @@ def main() -> None:
         if savings >= MIN_SAVINGS_PCT:
             if notify_discord(WEBHOOK_URL, appid, deal):
                 sent_count += 1
+                notified_items.append({
+                    "title": deal.get("title") or f"Steam App {appid}",
+                    "normal_price": deal.get("normalPrice", "?"),
+                    "sale_price": deal.get("salePrice", "?"),
+                    "savings": savings,
+                })
                 time.sleep(0.5)
 
+    if notified_items:
+        notify_summary_discord(WEBHOOK_URL, notified_items)
+
     print(f"Wishlist checked: {len(app_ids)} games | Notifications sent: {sent_count}")
-    
+
 
 if __name__ == "__main__":
     main()
