@@ -2,7 +2,7 @@ name: Steam Wishlist Deals Monitor
 
 on:
   schedule:
-    - cron: "30 17 * * 2,4,6"
+    - cron: "20 17 * * 2,4,6"
   workflow_dispatch:
 
 permissions:

@@ -9,7 +9,7 @@ import requests
 
 WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
 WISHLIST_FILE = Path("wishlist_appids.json")
-MIN_SAVINGS_PCT = 40.0
+MIN_SAVINGS_PCT = 25.0
 USER_AGENT = "SteamWishlistDiscordMonitor/1.0 (personal-it-ops-lab)"
 SLEEP_BETWEEN_CALLS = 1.0
 
