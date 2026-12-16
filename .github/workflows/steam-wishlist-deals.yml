@@ -2,11 +2,11 @@ name: Steam Wishlist Deals Monitor
 
 on:
   schedule:
-    - cron: "20 17 * * 2,4,6"
+    - cron: "30 17 * * 2,4,6"
   workflow_dispatch:
 
-permissions:
-  contents: write
+#permissions:
+  #contents: write
 
 jobs:
   monitor-deals:
@@ -29,12 +29,12 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: python steam_wishlist_discord.py
 
-      - name: Commit updated notification state
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add notified_wishlist_deals.json
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: update notified wishlist deals state"
-            git push
-          fi
+      #- name: Commit updated notification state
+        #run: |
+          #git config user.name "github-actions[bot]"
+          #git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          #git add notified_wishlist_deals.json
+          #if ! git diff --staged --quiet; then
+            #git commit -m "chore: update notified wishlist deals state"
+            #git push
+          #fi
