@@ -82,6 +82,8 @@ def notify_discord(webhook_url: str, appid: int, deal: dict) -> bool:
         )
     }
     resp = requests.post(webhook_url, json=payload, timeout=15)
+    if resp.status_code not in (200, 204):
+        print(f"Discord webhook failed for {appid}: HTTP {resp.status_code} | {resp.text[:200]}")
     return resp.status_code in (200, 204)
 
 
