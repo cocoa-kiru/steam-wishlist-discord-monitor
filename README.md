@@ -1,6 +1,6 @@
 # Steam Wishlist Deals Monitor (Discord Webhook)
 
-A Python script that periodically checks active Steam discounts for a list of `AppID`s via the CheapShark REST API and sends notifications to a Discord channel through a Webhook, avoiding duplicate alerts.
+A Python script that periodically checks active Steam discounts for a list of `AppID`s via the CheapShark REST API and sends notifications to a Discord channel through a Webhook, avoiding duplicate alerts. The Steam information is retrieved here: https://store.steampowered.com/dynamicstore/userdata/
 
 ## Features
 - **Strict store and app filtering:** Validates `storeID=1` (Steam) and exact `steamAppID` matches to prevent unrelated game or storefront results.
