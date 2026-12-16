@@ -20,16 +20,6 @@ def load_wishlist_ids(path: Path) -> list[int]:
     return sorted(set(int(x) for x in data))
 
 
-def load_state(path: Path) -> dict:
-    if path.exists():
-        return json.loads(path.read_text(encoding="utf-8"))
-    return {}
-
-
-def save_state(path: Path, state: dict) -> None:
-    path.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
-
-
 def fetch_steam_deal(appid: int) -> dict | None:
     url = "https://www.cheapshark.com/api/1.0/deals"
     params = {"storeID": "1", "steamAppID": str(appid)}
